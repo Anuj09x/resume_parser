@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Parser</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f6f8fb; margin: 0; padding: 40px; }
+    .card { background: #fff; max-width: 920px; margin: 0 auto; padding: 24px 28px; border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    h1 { margin-top: 0; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .row > div { background: #fafbff; border: 1px solid #e9ecf3; border-radius: 10px; padding: 14px 16px; }
+    .error { color: #d00; margin-top: 8px; }
+    .score { font-size: 40px; font-weight: 700; }
+    .breakdown li { margin: 6px 0; }
+    .muted { color: #6b7280; }
+    .footer { margin-top: 18px; font-size: 13px; color: #6b7280; }
+    .btn { background: #2563eb; color: white; border: 0; padding: 10px 16px; border-radius: 8px; cursor:pointer; }
+    .btn:hover { background: #1d4ed8; }
+    input[type=file] { padding: 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
+    ul { padding-left: 18px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; background:#eef2ff; border:1px solid #e0e7ff; margin-right:6px; margin-bottom:6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Resume Parser & Scorer</h1>
+    <form method="POST" enctype="multipart/form-data">
+      <input type="file" name="resume" accept=".pdf" required />
+      <button class="btn" type="submit">Upload & Parse</button>
+    </form>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if data %}
+      <hr/>
+      <div class="row">
+        <div>
+          <h3>Parsed Details</h3>
+          <p><strong>Name:</strong> {{ data.Name or '—' }}</p>
+          <p><strong>Email:</strong> {{ data.Email or '—' }}</p>
+          <p><strong>Phone:</strong> {{ data.Phone or '—' }}</p>
+          <p><strong>Skills:</strong>
+            {% if data.Skills and data.Skills|length > 0 %}
+              <br/>
+              {% for s in data.Skills %}<span class="tag">{{ s }}</span>{% endfor %}
+            {% else %}
+              <span class="muted">No skills matched from the predefined list.</span>
+            {% endif %}
+          </p>
+        </div>
+        <div>
+          <h3>Resume Score</h3>
+          {% if score %}
+            <div class="score">{{ score.total }}/100</div>
+            <div class="muted">Breakdown:</div>
+            <ul class="breakdown">
+              {% for k, v in score.breakdown.items() %}
+                <li>{{ k }}: <strong>{{ v }}</strong></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted">Upload a resume to see the score.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if score and score.suggestions %}
+        <h3>Suggestions to Improve</h3>
+        <ul>
+          {% for s in score.suggestions %}
+            <li>{{ s }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endif %}
+
+    <div class="footer">
+      <p>Tip: The name detector prefers a clean, title-cased full name at the top (e.g., “John Doe”). It ignores skill words if they look like a name.</p>
+    </div>
+  </div>
+</body>
+</html>
